@@ -1,0 +1,109 @@
+:root {
+  color-scheme: light dark;
+
+  --surface-canvas-light: #f8fafc;
+  --surface-canvas-dark: #090d16;
+  --surface-panel-light: #ffffff;
+  --surface-panel-dark: #111827;
+  --surface-elevated-light: #f1f5f9;
+  --surface-elevated-dark: #1e293b;
+
+  --border-subtle-light: #cbd5e1;
+  --border-subtle-dark: #273449;
+
+  --text-primary-light: #0f172a;
+  --text-primary-dark: #f1f5f9;
+  --text-muted-light: #475569;
+  --text-muted-dark: #94a3b8;
+
+  --accent-light: #0284c7;
+  --accent-dark: #22d3ee;
+  --accent-contrast-light: #ffffff;
+  --accent-contrast-dark: #082f49;
+
+  --cell-empty-light: #ffffff;
+  --cell-empty-dark: #0f172a;
+  --cell-wall-light: #1e293b;
+  --cell-wall-dark: #334155;
+  --cell-start: #10b981;
+  --cell-target: #f43f5e;
+  --cell-weight-light: #fef3c7;
+  --cell-weight-dark: #451a03;
+  --cell-visited-light: #bae6fd;
+  --cell-visited-dark: #0c4a6e;
+  --cell-frontier-light: #a5f3fc;
+  --cell-frontier-dark: #155e75;
+  --cell-path-light: #f59e0b;
+  --cell-path-dark: #fbbf24;
+
+  --scrollbar-track-light: #e2e8f0;
+  --scrollbar-track-dark: #0f172a;
+  --scrollbar-thumb-light: #64748b;
+  --scrollbar-thumb-dark: #475569;
+
+  --surface-canvas: var(--surface-canvas-light);
+  --surface-panel: var(--surface-panel-light);
+  --surface-elevated: var(--surface-elevated-light);
+  --border-subtle: var(--border-subtle-light);
+  --text-primary: var(--text-primary-light);
+  --text-muted: var(--text-muted-light);
+  --accent: var(--accent-light);
+  --accent-contrast: var(--accent-contrast-light);
+  --cell-empty: var(--cell-empty-light);
+  --cell-wall: var(--cell-wall-light);
+  --cell-weight: var(--cell-weight-light);
+  --cell-visited: var(--cell-visited-light);
+  --cell-frontier: var(--cell-frontier-light);
+  --cell-path: var(--cell-path-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+  @media (prefers-color-scheme: dark) {
+    --surface-canvas: var(--surface-canvas-dark);
+    --surface-panel: var(--surface-panel-dark);
+    --surface-elevated: var(--surface-elevated-dark);
+    --border-subtle: var(--border-subtle-dark);
+    --text-primary: var(--text-primary-dark);
+    --text-muted: var(--text-muted-dark);
+    --accent: var(--accent-dark);
+    --accent-contrast: var(--accent-contrast-dark);
+    --cell-empty: var(--cell-empty-dark);
+    --cell-wall: var(--cell-wall-dark);
+    --cell-weight: var(--cell-weight-dark);
+    --cell-visited: var(--cell-visited-dark);
+    --cell-frontier: var(--cell-frontier-dark);
+    --cell-path: var(--cell-path-dark);
+    --scrollbar-track: var(--scrollbar-track-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --surface-canvas: light-dark(var(--surface-canvas-light), var(--surface-canvas-dark));
+    --surface-panel: light-dark(var(--surface-panel-light), var(--surface-panel-dark));
+    --surface-elevated: light-dark(var(--surface-elevated-light), var(--surface-elevated-dark));
+    --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-contrast: light-dark(var(--accent-contrast-light), var(--accent-contrast-dark));
+    --cell-empty: light-dark(var(--cell-empty-light), var(--cell-empty-dark));
+    --cell-wall: light-dark(var(--cell-wall-light), var(--cell-wall-dark));
+    --cell-weight: light-dark(var(--cell-weight-light), var(--cell-weight-dark));
+    --cell-visited: light-dark(var(--cell-visited-light), var(--cell-visited-dark));
+    --cell-frontier: light-dark(var(--cell-frontier-light), var(--cell-frontier-dark));
+    --cell-path: light-dark(var(--cell-path-light), var(--cell-path-dark));
+    --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
