@@ -1,11 +1,22 @@
 import { useCallback, useState } from 'react';
+import { compareAllAlgorithms } from './algorithms';
+import { ComparisonPanel } from './components/ComparisonPanel';
 import { ControlBar } from './components/ControlBar';
 import { GridBoard } from './components/GridBoard';
+import { CompareIcon } from './components/Icons';
 import { TelemetryBar } from './components/TelemetryBar';
 import { usePathfindingRunner } from './hooks/usePathfindingRunner';
 import { cloneTerrain, createEmptyTerrain, createInitialGrid } from './lib/gridUtils';
 import { generateMazeTerrain } from './mazes';
-import type { AlgorithmId, BrushTool, CellTerrain, Coord, GridState, MazeId } from './types/grid';
+import type {
+  AlgorithmId,
+  BrushTool,
+  CellTerrain,
+  Coord,
+  GridState,
+  MazeId,
+  PathfindingResult,
+} from './types/grid';
 
 export function App() {
   const [grid, setGrid] = useState<GridState>(() => createInitialGrid());
@@ -14,11 +25,13 @@ export function App() {
   const [brush, setBrush] = useState<BrushTool>('wall');
   const [allowDiagonal, setAllowDiagonal] = useState(false);
   const [speed, setSpeed] = useState(75);
+  const [benchmarkResults, setBenchmarkResults] = useState<PathfindingResult[]>([]);
 
   const runner = usePathfindingRunner(algorithmId, allowDiagonal, speed);
 
   const handlePaintCell = useCallback(
     (row: number, col: number, nextTerrain: CellTerrain) => {
+      setBenchmarkResults([]);
       setGrid((prev) => {
         if (prev.terrain[row][col] === nextTerrain) return prev;
         const next = cloneTerrain(prev.terrain);
@@ -37,6 +50,7 @@ export function App() {
 
   const handleMoveAnchor = useCallback(
     (anchor: 'start' | 'target', coord: Coord) => {
+      setBenchmarkResults([]);
       setGrid((prev) => {
         const updated = { ...prev, [anchor]: coord };
         if (runner.status === 'completed') {
@@ -65,6 +79,7 @@ export function App() {
   const handleToggleDiagonal = useCallback(
     (nextDiagonal: boolean) => {
       setAllowDiagonal(nextDiagonal);
+      setBenchmarkResults([]);
       if (runner.status === 'completed') {
         runner.instantSolve(grid, algorithmId, nextDiagonal);
       } else {
@@ -75,6 +90,7 @@ export function App() {
   );
 
   const handleGenerateMaze = useCallback(() => {
+    setBenchmarkResults([]);
     runner.resetVisualization();
     setGrid((prev) => ({
       ...prev,
@@ -83,6 +99,7 @@ export function App() {
   }, [mazeId, runner]);
 
   const handleResetGrid = useCallback(() => {
+    setBenchmarkResults([]);
     runner.resetVisualization();
     setGrid((prev) => ({
       ...prev,
@@ -100,12 +117,37 @@ export function App() {
     }
   }, [grid, runner]);
 
+  const handleRunBenchmark = useCallback(() => {
+    const results = compareAllAlgorithms(grid, { allowDiagonal });
+    setBenchmarkResults(results);
+    runner.instantSolve(grid, algorithmId, allowDiagonal);
+  }, [algorithmId, allowDiagonal, grid, runner]);
+
+  const handleSelectBenchmarkedAlgorithm = useCallback(
+    (selectedId: AlgorithmId) => {
+      setAlgorithmId(selectedId);
+      runner.instantSolve(grid, selectedId, allowDiagonal);
+    },
+    [allowDiagonal, grid, runner],
+  );
+
   return (
     <div className="app-shell">
       <header className="app-header">
         <div>
           <h1 className="brand-title">PathForge</h1>
           <p className="brand-subtitle">Interactive pathfinding and maze generation studio</p>
+        </div>
+        <div className="header-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={runner.status === 'running'}
+            onClick={handleRunBenchmark}
+          >
+            <CompareIcon />
+            <span>Compare All</span>
+          </button>
         </div>
       </header>
       <main className="workspace-stack">
@@ -134,6 +176,12 @@ export function App() {
           visitedSoFar={runner.visitedSoFar}
           pathStepsSoFar={runner.pathStepsSoFar}
           result={runner.result}
+        />
+        <ComparisonPanel
+          results={benchmarkResults}
+          activeAlgorithmId={algorithmId}
+          onSelectAlgorithm={handleSelectBenchmarkedAlgorithm}
+          onClose={() => setBenchmarkResults([])}
         />
         <GridBoard
           grid={grid}
