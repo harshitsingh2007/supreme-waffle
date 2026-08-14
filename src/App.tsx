@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
 import { ControlBar } from './components/ControlBar';
 import { GridBoard } from './components/GridBoard';
+import { TelemetryBar } from './components/TelemetryBar';
+import { usePathfindingRunner } from './hooks/usePathfindingRunner';
 import { cloneTerrain, createEmptyTerrain, createInitialGrid } from './lib/gridUtils';
 import { generateMazeTerrain } from './mazes';
 import type { AlgorithmId, BrushTool, CellTerrain, Coord, GridState, MazeId } from './types/grid';
-
-const EMPTY_SET: ReadonlySet<string> = new Set();
 
 export function App() {
   const [grid, setGrid] = useState<GridState>(() => createInitialGrid());
@@ -13,34 +13,92 @@ export function App() {
   const [mazeId, setMazeId] = useState<MazeId>('recursive-division');
   const [brush, setBrush] = useState<BrushTool>('wall');
   const [allowDiagonal, setAllowDiagonal] = useState(false);
-  const [speed, setSpeed] = useState(70);
+  const [speed, setSpeed] = useState(75);
 
-  const handlePaintCell = useCallback((row: number, col: number, nextTerrain: CellTerrain) => {
-    setGrid((prev) => {
-      if (prev.terrain[row][col] === nextTerrain) return prev;
-      const next = cloneTerrain(prev.terrain);
-      next[row][col] = nextTerrain;
-      return { ...prev, terrain: next };
-    });
-  }, []);
+  const runner = usePathfindingRunner(algorithmId, allowDiagonal, speed);
 
-  const handleMoveAnchor = useCallback((anchor: 'start' | 'target', coord: Coord) => {
-    setGrid((prev) => ({ ...prev, [anchor]: coord }));
-  }, []);
+  const handlePaintCell = useCallback(
+    (row: number, col: number, nextTerrain: CellTerrain) => {
+      setGrid((prev) => {
+        if (prev.terrain[row][col] === nextTerrain) return prev;
+        const next = cloneTerrain(prev.terrain);
+        next[row][col] = nextTerrain;
+        const updated = { ...prev, terrain: next };
+        if (runner.status === 'completed') {
+          runner.instantSolve(updated);
+        } else if (runner.status === 'paused') {
+          runner.resetVisualization();
+        }
+        return updated;
+      });
+    },
+    [runner],
+  );
+
+  const handleMoveAnchor = useCallback(
+    (anchor: 'start' | 'target', coord: Coord) => {
+      setGrid((prev) => {
+        const updated = { ...prev, [anchor]: coord };
+        if (runner.status === 'completed') {
+          runner.instantSolve(updated);
+        } else if (runner.status === 'paused') {
+          runner.resetVisualization();
+        }
+        return updated;
+      });
+    },
+    [runner],
+  );
+
+  const handleAlgorithmChange = useCallback(
+    (nextId: AlgorithmId) => {
+      setAlgorithmId(nextId);
+      if (runner.status === 'completed') {
+        runner.instantSolve(grid, nextId, allowDiagonal);
+      } else {
+        runner.resetVisualization();
+      }
+    },
+    [allowDiagonal, grid, runner],
+  );
+
+  const handleToggleDiagonal = useCallback(
+    (nextDiagonal: boolean) => {
+      setAllowDiagonal(nextDiagonal);
+      if (runner.status === 'completed') {
+        runner.instantSolve(grid, algorithmId, nextDiagonal);
+      } else {
+        runner.resetVisualization();
+      }
+    },
+    [algorithmId, grid, runner],
+  );
 
   const handleGenerateMaze = useCallback(() => {
+    runner.resetVisualization();
     setGrid((prev) => ({
       ...prev,
       terrain: generateMazeTerrain(mazeId, prev),
     }));
-  }, [mazeId]);
+  }, [mazeId, runner]);
 
   const handleResetGrid = useCallback(() => {
+    runner.resetVisualization();
     setGrid((prev) => ({
       ...prev,
       terrain: createEmptyTerrain(prev.rows, prev.cols),
     }));
-  }, []);
+  }, [runner]);
+
+  const handlePlayPause = useCallback(() => {
+    if (runner.status === 'running') {
+      runner.pauseVisualization();
+    } else if (runner.status === 'paused') {
+      runner.resumeVisualization();
+    } else {
+      runner.startVisualization(grid);
+    }
+  }, [grid, runner]);
 
   return (
     <div className="app-shell">
@@ -57,25 +115,33 @@ export function App() {
           brush={brush}
           allowDiagonal={allowDiagonal}
           speed={speed}
-          status="idle"
-          canStep={false}
-          onAlgorithmChange={setAlgorithmId}
+          status={runner.status}
+          canStep={runner.status !== 'running'}
+          onAlgorithmChange={handleAlgorithmChange}
           onMazeChange={setMazeId}
           onGenerateMaze={handleGenerateMaze}
           onBrushChange={setBrush}
-          onToggleDiagonal={setAllowDiagonal}
+          onToggleDiagonal={handleToggleDiagonal}
           onSpeedChange={setSpeed}
-          onPlayPause={() => {}}
-          onStep={() => {}}
-          onClearPath={() => {}}
+          onPlayPause={handlePlayPause}
+          onStep={() => runner.stepForward(grid)}
+          onClearPath={runner.resetVisualization}
           onResetGrid={handleResetGrid}
+        />
+        <TelemetryBar
+          algorithmId={algorithmId}
+          status={runner.status}
+          visitedSoFar={runner.visitedSoFar}
+          pathStepsSoFar={runner.pathStepsSoFar}
+          result={runner.result}
         />
         <GridBoard
           grid={grid}
           brush={brush}
-          visitedSet={EMPTY_SET}
-          frontierSet={EMPTY_SET}
-          pathSet={EMPTY_SET}
+          visitedSet={runner.visitedSet}
+          frontierSet={runner.frontierSet}
+          pathSet={runner.pathSet}
+          disabled={runner.status === 'running'}
           onPaintCell={handlePaintCell}
           onMoveAnchor={handleMoveAnchor}
         />
