@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { useGridSpatialNav } from '../hooks/useGridSpatialNav';
 import { coordKey, sameCoord } from '../lib/gridUtils';
 import type { BrushTool, CellTerrain, Coord, GridState } from '../types/grid';
 import { GridCell, type CellOverlay } from './GridCell';
@@ -37,6 +38,8 @@ export function GridBoard({
   const disabledRef = useRef(disabled);
   disabledRef.current = disabled;
 
+  const { activeCoord, setActiveCoord, handleGridKeyDown } = useGridSpatialNav(grid.start);
+
   useEffect(() => {
     const endDrag = () => {
       dragModeRef.current = { kind: 'none' };
@@ -49,9 +52,24 @@ export function GridBoard({
     };
   }, []);
 
+  const toggleCellByBrush = useCallback(
+    (row: number, col: number): CellTerrain | null => {
+      const currentGrid = gridRef.current;
+      const coord = { row, col };
+      if (sameCoord(coord, currentGrid.start) || sameCoord(coord, currentGrid.target)) {
+        return null;
+      }
+      const activeBrush = brushRef.current;
+      const existing = currentGrid.terrain[row][col];
+      return activeBrush === 'erase' ? 'empty' : existing === activeBrush ? 'empty' : activeBrush;
+    },
+    [],
+  );
+
   const handleCellPointerDown = useCallback(
     (row: number, col: number) => {
       if (disabledRef.current) return;
+      setActiveCoord({ row, col });
       const currentGrid = gridRef.current;
       const coord = { row, col };
 
@@ -64,19 +82,12 @@ export function GridBoard({
         return;
       }
 
-      const activeBrush = brushRef.current;
-      const existing = currentGrid.terrain[row][col];
-      const nextValue: CellTerrain =
-        activeBrush === 'erase'
-          ? 'empty'
-          : existing === activeBrush
-            ? 'empty'
-            : activeBrush;
-
+      const nextValue = toggleCellByBrush(row, col);
+      if (nextValue === null) return;
       dragModeRef.current = { kind: 'paint', value: nextValue };
       onPaintCell(row, col, nextValue);
     },
-    [onPaintCell],
+    [onPaintCell, setActiveCoord, toggleCellByBrush],
   );
 
   const handleCellPointerEnter = useCallback(
@@ -103,42 +114,76 @@ export function GridBoard({
     [onMoveAnchor, onPaintCell],
   );
 
+  const handleCellKeyboardActivate = useCallback(
+    (row: number, col: number) => {
+      if (disabledRef.current) return;
+      const nextValue = toggleCellByBrush(row, col);
+      if (nextValue !== null) {
+        onPaintCell(row, col, nextValue);
+      }
+    },
+    [onPaintCell, toggleCellByBrush],
+  );
+
+  const handleCellFocus = useCallback(
+    (row: number, col: number) => {
+      setActiveCoord({ row, col });
+    },
+    [setActiveCoord],
+  );
+
   return (
     <section className="board-card" aria-label="Pathfinding grid canvas">
       <div
         className="grid-board"
-        style={{
-          gridTemplateColumns: `repeat(${grid.cols}, minmax(18px, 1fr))`,
-        }}
+        role="grid"
+        aria-label="Interactive pathfinding grid. Use arrow keys to move across cells and Enter or Space to apply the selected brush."
+        aria-rowcount={grid.rows}
+        aria-colcount={grid.cols}
+        onKeyDown={handleGridKeyDown}
       >
-        {grid.terrain.map((rowCells, rowIdx) =>
-          rowCells.map((terrain, colIdx) => {
-            const key = coordKey(rowIdx, colIdx);
-            const isStart = grid.start.row === rowIdx && grid.start.col === colIdx;
-            const isTarget = grid.target.row === rowIdx && grid.target.col === colIdx;
-            const overlay: CellOverlay = pathSet.has(key)
-              ? 'path'
-              : visitedSet.has(key)
-                ? 'visited'
-                : frontierSet.has(key)
-                  ? 'frontier'
-                  : 'none';
+        {grid.terrain.map((rowCells, rowIdx) => (
+          <div
+            key={rowIdx}
+            role="row"
+            className="grid-row"
+            style={{
+              gridTemplateColumns: `repeat(${grid.cols}, minmax(18px, 1fr))`,
+            }}
+          >
+            {rowCells.map((terrain, colIdx) => {
+              const key = coordKey(rowIdx, colIdx);
+              const isStart = grid.start.row === rowIdx && grid.start.col === colIdx;
+              const isTarget = grid.target.row === rowIdx && grid.target.col === colIdx;
+              const isActiveFocus =
+                activeCoord.row === rowIdx && activeCoord.col === colIdx;
+              const overlay: CellOverlay = pathSet.has(key)
+                ? 'path'
+                : visitedSet.has(key)
+                  ? 'visited'
+                  : frontierSet.has(key)
+                    ? 'frontier'
+                    : 'none';
 
-            return (
-              <GridCell
-                key={key}
-                row={rowIdx}
-                col={colIdx}
-                terrain={terrain}
-                overlay={overlay}
-                isStart={isStart}
-                isTarget={isTarget}
-                onCellPointerDown={handleCellPointerDown}
-                onCellPointerEnter={handleCellPointerEnter}
-              />
-            );
-          }),
-        )}
+              return (
+                <GridCell
+                  key={key}
+                  row={rowIdx}
+                  col={colIdx}
+                  terrain={terrain}
+                  overlay={overlay}
+                  isStart={isStart}
+                  isTarget={isTarget}
+                  isActiveFocus={isActiveFocus}
+                  onCellPointerDown={handleCellPointerDown}
+                  onCellPointerEnter={handleCellPointerEnter}
+                  onCellKeyboardActivate={handleCellKeyboardActivate}
+                  onCellFocus={handleCellFocus}
+                />
+              );
+            })}
+          </div>
+        ))}
       </div>
     </section>
   );

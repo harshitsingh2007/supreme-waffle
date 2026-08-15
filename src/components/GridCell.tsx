@@ -11,8 +11,11 @@ export interface GridCellProps {
   overlay: CellOverlay;
   isStart: boolean;
   isTarget: boolean;
+  isActiveFocus: boolean;
   onCellPointerDown: (row: number, col: number) => void;
   onCellPointerEnter: (row: number, col: number) => void;
+  onCellKeyboardActivate: (row: number, col: number) => void;
+  onCellFocus: (row: number, col: number) => void;
 }
 
 function buildCellLabel(
@@ -49,8 +52,11 @@ export const GridCell = memo(function GridCell({
   overlay,
   isStart,
   isTarget,
+  isActiveFocus,
   onCellPointerDown,
   onCellPointerEnter,
+  onCellKeyboardActivate,
+  onCellFocus,
 }: GridCellProps) {
   const stateClass = isStart
     ? 'is-start'
@@ -73,16 +79,24 @@ export const GridCell = memo(function GridCell({
   return (
     <button
       type="button"
+      role="gridcell"
+      tabIndex={isActiveFocus ? 0 : -1}
       className={`grid-cell ${stateClass}${weightModifier}`}
       data-row={row}
       data-col={col}
       aria-label={buildCellLabel(row, col, terrain, overlay, isStart, isTarget)}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
-        event.preventDefault();
         onCellPointerDown(row, col);
       }}
       onPointerEnter={() => onCellPointerEnter(row, col)}
+      onClick={(event) => {
+        // Handle keyboard Space/Enter activation without duplicating pointer clicks.
+        if (event.detail === 0) {
+          onCellKeyboardActivate(row, col);
+        }
+      }}
+      onFocus={() => onCellFocus(row, col)}
     >
       {isStart ? (
         <StartAnchorIcon />

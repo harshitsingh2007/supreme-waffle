@@ -73,6 +73,11 @@ body {
   contain-intrinsic-size: auto 960px auto 520px;
 }
 
+.grid-row {
+  display: grid;
+  gap: 1px;
+}
+
 @supports not (content-visibility: auto) {
   .grid-board {
     contain: layout style paint;
