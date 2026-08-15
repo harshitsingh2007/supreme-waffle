@@ -3,8 +3,10 @@ import { compareAllAlgorithms } from './algorithms';
 import { ComparisonPanel } from './components/ComparisonPanel';
 import { ControlBar } from './components/ControlBar';
 import { GridBoard } from './components/GridBoard';
-import { CompareIcon } from './components/Icons';
+import { GuideModal } from './components/GuideModal';
+import { CompareIcon, HelpIcon } from './components/Icons';
 import { TelemetryBar } from './components/TelemetryBar';
+import { useColorScheme } from './hooks/useColorScheme';
 import { usePathfindingRunner } from './hooks/usePathfindingRunner';
 import { cloneTerrain, createEmptyTerrain, createInitialGrid } from './lib/gridUtils';
 import { generateMazeTerrain } from './mazes';
@@ -26,7 +28,9 @@ export function App() {
   const [allowDiagonal, setAllowDiagonal] = useState(false);
   const [speed, setSpeed] = useState(75);
   const [benchmarkResults, setBenchmarkResults] = useState<PathfindingResult[]>([]);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
+  const colorScheme = useColorScheme();
   const runner = usePathfindingRunner(algorithmId, allowDiagonal, speed);
 
   const handlePaintCell = useCallback(
@@ -148,6 +152,14 @@ export function App() {
             <CompareIcon />
             <span>Compare All</span>
           </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => setIsGuideOpen(true)}
+          >
+            <HelpIcon />
+            <span>Guide &amp; Theme</span>
+          </button>
         </div>
       </header>
       <main className="workspace-stack">
@@ -194,6 +206,13 @@ export function App() {
           onMoveAnchor={handleMoveAnchor}
         />
       </main>
+      <GuideModal
+        open={isGuideOpen}
+        preference={colorScheme.preference}
+        systemScheme={colorScheme.systemScheme}
+        onChangePreference={colorScheme.updatePreference}
+        onClose={() => setIsGuideOpen(false)}
+      />
     </div>
   );
 }
