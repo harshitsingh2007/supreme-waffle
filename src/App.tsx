@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { compareAllAlgorithms } from './algorithms';
 import { ComparisonPanel } from './components/ComparisonPanel';
 import { ControlBar } from './components/ControlBar';
@@ -22,6 +22,8 @@ import type {
 
 export function App() {
   const [grid, setGrid] = useState<GridState>(() => createInitialGrid());
+  const gridRef = useRef(grid);
+  gridRef.current = grid;
   const [algorithmId, setAlgorithmId] = useState<AlgorithmId>('astar');
   const [mazeId, setMazeId] = useState<MazeId>('recursive-division');
   const [brush, setBrush] = useState<BrushTool>('wall');
@@ -35,35 +37,42 @@ export function App() {
 
   const handlePaintCell = useCallback(
     (row: number, col: number, nextTerrain: CellTerrain) => {
+      const current = gridRef.current;
+      if (current.terrain[row][col] === nextTerrain) return;
+
+      const next = cloneTerrain(current.terrain);
+      next[row][col] = nextTerrain;
+      const updated = { ...current, terrain: next };
+      gridRef.current = updated;
+
       setBenchmarkResults([]);
-      setGrid((prev) => {
-        if (prev.terrain[row][col] === nextTerrain) return prev;
-        const next = cloneTerrain(prev.terrain);
-        next[row][col] = nextTerrain;
-        const updated = { ...prev, terrain: next };
-        if (runner.status === 'completed') {
-          runner.instantSolve(updated);
-        } else if (runner.status === 'paused') {
-          runner.resetVisualization();
-        }
-        return updated;
-      });
+      setGrid(updated);
+
+      if (runner.status === 'completed') {
+        runner.instantSolve(updated);
+      } else if (runner.status === 'paused') {
+        runner.resetVisualization();
+      }
     },
     [runner],
   );
 
   const handleMoveAnchor = useCallback(
     (anchor: 'start' | 'target', coord: Coord) => {
+      const current = gridRef.current;
+      if (current[anchor].row === coord.row && current[anchor].col === coord.col) return;
+
+      const updated = { ...current, [anchor]: coord };
+      gridRef.current = updated;
+
       setBenchmarkResults([]);
-      setGrid((prev) => {
-        const updated = { ...prev, [anchor]: coord };
-        if (runner.status === 'completed') {
-          runner.instantSolve(updated);
-        } else if (runner.status === 'paused') {
-          runner.resetVisualization();
-        }
-        return updated;
-      });
+      setGrid(updated);
+
+      if (runner.status === 'completed') {
+        runner.instantSolve(updated);
+      } else if (runner.status === 'paused') {
+        runner.resetVisualization();
+      }
     },
     [runner],
   );

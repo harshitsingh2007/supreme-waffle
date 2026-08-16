@@ -94,4 +94,25 @@ describe('unweighted pathfinding solvers', () => {
       expect(result.totalCost).toBe(0);
     }
   });
+
+  it('finds exact 1-step path when start and target are adjacent', () => {
+    const grid: GridState = {
+      rows: 5,
+      cols: 5,
+      terrain: createEmptyTerrain(5, 5),
+      start: { row: 2, col: 2 },
+      target: { row: 2, col: 3 },
+    };
+
+    for (const solver of [runBfs, runBidirectionalBfs]) {
+      const result = solver(grid, { allowDiagonal: false });
+      expect(result.found).toBe(true);
+      expect(result.path).toEqual([
+        { row: 2, col: 2 },
+        { row: 2, col: 3 },
+      ]);
+      expect(result.pathLength).toBe(1);
+      expect(result.totalCost).toBe(1);
+    }
+  });
 });
