@@ -699,3 +699,68 @@ kbd {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem;
 }
+
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+  inset-block-start: 0.75rem;
+  z-index: 20;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  inset-inline-start: 1rem;
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+#main-workspace:focus {
+  outline: none;
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    padding: 0.625rem;
+  }
+
+  .app-header,
+  .control-bar,
+  .telemetry-bar,
+  .comparison-card,
+  .board-card {
+    padding: 0.75rem;
+  }
+
+  .metrics-grid {
+    inline-size: 100%;
+    grid-template-columns: repeat(2, minmax(110px, 1fr));
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  .board-card::-webkit-scrollbar,
+  .table-scroll::-webkit-scrollbar,
+  .dialog-body::-webkit-scrollbar {
+    inline-size: 10px;
+    block-size: 10px;
+  }
+
+  .board-card::-webkit-scrollbar-track,
+  .table-scroll::-webkit-scrollbar-track,
+  .dialog-body::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  .board-card::-webkit-scrollbar-thumb,
+  .table-scroll::-webkit-scrollbar-thumb,
+  .dialog-body::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+}

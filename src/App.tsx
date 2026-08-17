@@ -146,6 +146,9 @@ export function App() {
 
   return (
     <div className="app-shell">
+      <a href="#main-workspace" className="skip-link">
+        Skip to pathfinding workspace
+      </a>
       <header className="app-header">
         <div>
           <h1 className="brand-title">PathForge</h1>
@@ -171,7 +174,7 @@ export function App() {
           </button>
         </div>
       </header>
-      <main className="workspace-stack">
+      <main id="main-workspace" tabIndex={-1} className="workspace-stack">
         <ControlBar
           algorithmId={algorithmId}
           mazeId={mazeId}
