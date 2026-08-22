@@ -1,9 +1,29 @@
-import type { CellTerrain, Coord, GridDimensions, GridState } from '../types/grid';
+import type {
+  CellTerrain,
+  Coord,
+  GridDimensions,
+  GridPreset,
+  GridSizeId,
+  GridState,
+} from '../types/grid';
 
 export const DEFAULT_GRID_DIMENSIONS: GridDimensions = {
   rows: 21,
   cols: 37,
 };
+
+export const GRID_PRESETS: ReadonlyArray<GridPreset> = [
+  { id: 'compact', label: 'Compact (15×25)', dimensions: { rows: 15, cols: 25 } },
+  { id: 'standard', label: 'Standard (21×37)', dimensions: DEFAULT_GRID_DIMENSIONS },
+  { id: 'large', label: 'Large (27×47)', dimensions: { rows: 27, cols: 47 } },
+];
+
+export function getGridPresetDimensions(sizeId: GridSizeId): GridDimensions {
+  return (
+    GRID_PRESETS.find((preset) => preset.id === sizeId)?.dimensions ??
+    DEFAULT_GRID_DIMENSIONS
+  );
+}
 
 export const WEIGHTED_TERRAIN_COST = 5;
 

@@ -8,13 +8,19 @@ import { CompareIcon, HelpIcon } from './components/Icons';
 import { TelemetryBar } from './components/TelemetryBar';
 import { useColorScheme } from './hooks/useColorScheme';
 import { usePathfindingRunner } from './hooks/usePathfindingRunner';
-import { cloneTerrain, createEmptyTerrain, createInitialGrid } from './lib/gridUtils';
+import {
+  cloneTerrain,
+  createEmptyTerrain,
+  createInitialGrid,
+  getGridPresetDimensions,
+} from './lib/gridUtils';
 import { generateMazeTerrain } from './mazes';
 import type {
   AlgorithmId,
   BrushTool,
   CellTerrain,
   Coord,
+  GridSizeId,
   GridState,
   MazeId,
   PathfindingResult,
@@ -26,6 +32,7 @@ export function App() {
   gridRef.current = grid;
   const [algorithmId, setAlgorithmId] = useState<AlgorithmId>('astar');
   const [mazeId, setMazeId] = useState<MazeId>('recursive-division');
+  const [gridSize, setGridSize] = useState<GridSizeId>('standard');
   const [brush, setBrush] = useState<BrushTool>('wall');
   const [allowDiagonal, setAllowDiagonal] = useState(false);
   const [speed, setSpeed] = useState(75);
@@ -120,6 +127,18 @@ export function App() {
     }));
   }, [runner]);
 
+  const handleGridSizeChange = useCallback(
+    (nextSize: GridSizeId) => {
+      setGridSize(nextSize);
+      setBenchmarkResults([]);
+      runner.resetVisualization();
+      const nextGrid = createInitialGrid(getGridPresetDimensions(nextSize));
+      gridRef.current = nextGrid;
+      setGrid(nextGrid);
+    },
+    [runner],
+  );
+
   const handlePlayPause = useCallback(() => {
     if (runner.status === 'running') {
       runner.pauseVisualization();
@@ -178,6 +197,7 @@ export function App() {
         <ControlBar
           algorithmId={algorithmId}
           mazeId={mazeId}
+          gridSize={gridSize}
           brush={brush}
           allowDiagonal={allowDiagonal}
           speed={speed}
@@ -185,6 +205,7 @@ export function App() {
           canStep={runner.status !== 'running'}
           onAlgorithmChange={handleAlgorithmChange}
           onMazeChange={setMazeId}
+          onGridSizeChange={handleGridSizeChange}
           onGenerateMaze={handleGenerateMaze}
           onBrushChange={setBrush}
           onToggleDiagonal={handleToggleDiagonal}

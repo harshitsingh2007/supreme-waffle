@@ -39,6 +39,10 @@ export function GridBoard({
   disabledRef.current = disabled;
 
   const { activeCoord, setActiveCoord, handleGridKeyDown } = useGridSpatialNav(grid.start);
+  const effectiveActive =
+    activeCoord.row < grid.rows && activeCoord.col < grid.cols
+      ? activeCoord
+      : grid.start;
 
   useEffect(() => {
     const endDrag = () => {
@@ -156,7 +160,7 @@ export function GridBoard({
               const isStart = grid.start.row === rowIdx && grid.start.col === colIdx;
               const isTarget = grid.target.row === rowIdx && grid.target.col === colIdx;
               const isActiveFocus =
-                activeCoord.row === rowIdx && activeCoord.col === colIdx;
+                effectiveActive.row === rowIdx && effectiveActive.col === colIdx;
               const overlay: CellOverlay = pathSet.has(key)
                 ? 'path'
                 : visitedSet.has(key)

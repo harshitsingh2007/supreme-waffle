@@ -15,6 +15,14 @@ export type MazeId =
 
 export type BrushTool = 'wall' | 'weight' | 'erase';
 
+export type GridSizeId = 'compact' | 'standard' | 'large';
+
+export interface GridPreset {
+  id: GridSizeId;
+  label: string;
+  dimensions: GridDimensions;
+}
+
 export type PlaybackStatus = 'idle' | 'running' | 'paused' | 'completed';
 
 export type CellTerrain = 'empty' | 'wall' | 'weight';

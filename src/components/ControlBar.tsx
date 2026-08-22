@@ -1,12 +1,14 @@
 import { useId } from 'react';
 import { ALGORITHM_CATALOG } from '../algorithms';
+import { GRID_PRESETS } from '../lib/gridUtils';
 import { MAZE_CATALOG } from '../mazes';
-import type { AlgorithmId, BrushTool, MazeId, PlaybackStatus } from '../types/grid';
+import type { AlgorithmId, BrushTool, GridSizeId, MazeId, PlaybackStatus } from '../types/grid';
 import { PauseIcon, PlayIcon, StepIcon } from './Icons';
 
 export interface ControlBarProps {
   algorithmId: AlgorithmId;
   mazeId: MazeId;
+  gridSize: GridSizeId;
   brush: BrushTool;
   allowDiagonal: boolean;
   speed: number;
@@ -14,6 +16,7 @@ export interface ControlBarProps {
   canStep: boolean;
   onAlgorithmChange: (id: AlgorithmId) => void;
   onMazeChange: (id: MazeId) => void;
+  onGridSizeChange: (size: GridSizeId) => void;
   onGenerateMaze: () => void;
   onBrushChange: (brush: BrushTool) => void;
   onToggleDiagonal: (next: boolean) => void;
@@ -27,6 +30,7 @@ export interface ControlBarProps {
 export function ControlBar({
   algorithmId,
   mazeId,
+  gridSize,
   brush,
   allowDiagonal,
   speed,
@@ -34,6 +38,7 @@ export function ControlBar({
   canStep,
   onAlgorithmChange,
   onMazeChange,
+  onGridSizeChange,
   onGenerateMaze,
   onBrushChange,
   onToggleDiagonal,
@@ -45,6 +50,7 @@ export function ControlBar({
 }: ControlBarProps) {
   const algoSelectId = useId();
   const mazeSelectId = useId();
+  const gridSizeSelectId = useId();
   const diagonalId = useId();
   const speedId = useId();
 
@@ -101,6 +107,25 @@ export function ControlBar({
               Generate
             </button>
           </div>
+        </div>
+
+        <div className="field">
+          <label htmlFor={gridSizeSelectId} className="field-label">
+            Grid Size
+          </label>
+          <select
+            id={gridSizeSelectId}
+            className="select-input"
+            value={gridSize}
+            disabled={isRunning}
+            onChange={(event) => onGridSizeChange(event.target.value as GridSizeId)}
+          >
+            {GRID_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

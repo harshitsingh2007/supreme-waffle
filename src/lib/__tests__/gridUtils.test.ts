@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   createEmptyTerrain,
   createInitialGrid,
+  getGridPresetDimensions,
   getWalkableNeighbors,
+  GRID_PRESETS,
   heuristicDistance,
   WEIGHTED_TERRAIN_COST,
 } from '../gridUtils';
@@ -60,5 +62,17 @@ describe('gridUtils', () => {
     const b = { row: 6, col: 8 };
     expect(heuristicDistance(a, b, false)).toBe(9);
     expect(heuristicDistance(a, b, true)).toBeCloseTo(5 + (Math.SQRT2 - 1) * 4, 3);
+  });
+
+  it('provides valid bounds and walkable anchors across all grid size presets', () => {
+    expect(GRID_PRESETS.length).toBeGreaterThanOrEqual(3);
+    for (const preset of GRID_PRESETS) {
+      const dims = getGridPresetDimensions(preset.id);
+      const grid = createInitialGrid(dims);
+      expect(grid.rows).toBe(preset.dimensions.rows);
+      expect(grid.cols).toBe(preset.dimensions.cols);
+      expect(grid.terrain[grid.start.row][grid.start.col]).toBe('empty');
+      expect(grid.terrain[grid.target.row][grid.target.col]).toBe('empty');
+    }
   });
 });
