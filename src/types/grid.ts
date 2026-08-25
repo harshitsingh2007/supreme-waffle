@@ -15,6 +15,13 @@ export type MazeId =
 
 export type BrushTool = 'wall' | 'weight' | 'erase';
 
+export type HeuristicId = 'auto' | 'manhattan' | 'euclidean' | 'chebyshev';
+
+export interface HeuristicOption {
+  id: HeuristicId;
+  label: string;
+}
+
 export type GridSizeId = 'compact' | 'standard' | 'large';
 
 export interface GridPreset {
@@ -53,6 +60,7 @@ export interface StepEvent {
 
 export interface PathfindingOptions {
   allowDiagonal: boolean;
+  heuristic?: HeuristicId;
 }
 
 export interface PathfindingResult {

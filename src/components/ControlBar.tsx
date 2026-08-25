@@ -1,12 +1,20 @@
 import { useId } from 'react';
 import { ALGORITHM_CATALOG } from '../algorithms';
-import { GRID_PRESETS } from '../lib/gridUtils';
+import { GRID_PRESETS, HEURISTIC_OPTIONS } from '../lib/gridUtils';
 import { MAZE_CATALOG } from '../mazes';
-import type { AlgorithmId, BrushTool, GridSizeId, MazeId, PlaybackStatus } from '../types/grid';
+import type {
+  AlgorithmId,
+  BrushTool,
+  GridSizeId,
+  HeuristicId,
+  MazeId,
+  PlaybackStatus,
+} from '../types/grid';
 import { PauseIcon, PlayIcon, StepIcon } from './Icons';
 
 export interface ControlBarProps {
   algorithmId: AlgorithmId;
+  heuristic: HeuristicId;
   mazeId: MazeId;
   gridSize: GridSizeId;
   brush: BrushTool;
@@ -15,6 +23,7 @@ export interface ControlBarProps {
   status: PlaybackStatus;
   canStep: boolean;
   onAlgorithmChange: (id: AlgorithmId) => void;
+  onHeuristicChange: (heuristic: HeuristicId) => void;
   onMazeChange: (id: MazeId) => void;
   onGridSizeChange: (size: GridSizeId) => void;
   onGenerateMaze: () => void;
@@ -29,6 +38,7 @@ export interface ControlBarProps {
 
 export function ControlBar({
   algorithmId,
+  heuristic,
   mazeId,
   gridSize,
   brush,
@@ -37,6 +47,7 @@ export function ControlBar({
   status,
   canStep,
   onAlgorithmChange,
+  onHeuristicChange,
   onMazeChange,
   onGridSizeChange,
   onGenerateMaze,
@@ -49,12 +60,14 @@ export function ControlBar({
   onResetGrid,
 }: ControlBarProps) {
   const algoSelectId = useId();
+  const heuristicSelectId = useId();
   const mazeSelectId = useId();
   const gridSizeSelectId = useId();
   const diagonalId = useId();
   const speedId = useId();
 
   const isRunning = status === 'running';
+  const usesHeuristic = algorithmId === 'astar' || algorithmId === 'greedy';
   const playLabel =
     status === 'running' ? 'Pause' : status === 'paused' ? 'Resume' : 'Visualize';
 
@@ -75,6 +88,25 @@ export function ControlBar({
             {ALGORITHM_CATALOG.map((algo) => (
               <option key={algo.id} value={algo.id}>
                 {algo.name} {algo.weighted ? '(Weighted)' : '(Unweighted)'}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
+          <label htmlFor={heuristicSelectId} className="field-label">
+            Heuristic
+          </label>
+          <select
+            id={heuristicSelectId}
+            className="select-input"
+            value={heuristic}
+            disabled={isRunning || !usesHeuristic}
+            onChange={(event) => onHeuristicChange(event.target.value as HeuristicId)}
+          >
+            {HEURISTIC_OPTIONS.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
               </option>
             ))}
           </select>

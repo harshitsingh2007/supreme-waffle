@@ -57,11 +57,14 @@ describe('gridUtils', () => {
     expect(right?.cost).toBe(WEIGHTED_TERRAIN_COST);
   });
 
-  it('computes Manhattan and Octile heuristics accurately', () => {
+  it('computes Manhattan, Octile, Euclidean, and Chebyshev heuristics accurately', () => {
     const a = { row: 2, col: 3 };
     const b = { row: 6, col: 8 };
     expect(heuristicDistance(a, b, false)).toBe(9);
     expect(heuristicDistance(a, b, true)).toBeCloseTo(5 + (Math.SQRT2 - 1) * 4, 3);
+    expect(heuristicDistance(a, b, true, 'manhattan')).toBe(9);
+    expect(heuristicDistance(a, b, true, 'euclidean')).toBeCloseTo(Math.hypot(4, 5), 3);
+    expect(heuristicDistance(a, b, true, 'chebyshev')).toBe(5);
   });
 
   it('provides valid bounds and walkable anchors across all grid size presets', () => {

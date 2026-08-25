@@ -77,4 +77,26 @@ describe('weighted pathfinding solvers', () => {
       expect(res.path.length).toBeGreaterThan(0);
     }
   });
+
+  it('preserves optimal weighted path cost across admissible heuristics in A*', () => {
+    const terrain = createEmptyTerrain(7, 9);
+    terrain[3][4] = 'weight';
+    terrain[2][4] = 'weight';
+    terrain[4][4] = 'wall';
+
+    const grid: GridState = {
+      rows: 7,
+      cols: 9,
+      terrain,
+      start: { row: 3, col: 1 },
+      target: { row: 3, col: 7 },
+    };
+
+    const baseline = runDijkstra(grid, { allowDiagonal: true });
+    for (const heuristic of ['auto', 'euclidean', 'chebyshev'] as const) {
+      const astar = runAStar(grid, { allowDiagonal: true, heuristic });
+      expect(astar.found).toBe(true);
+      expect(astar.totalCost).toBeCloseTo(baseline.totalCost, 2);
+    }
+  });
 });

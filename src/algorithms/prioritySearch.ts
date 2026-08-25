@@ -40,7 +40,12 @@ export function runPrioritySearch(
   });
 
   const startKey = coordKey(grid.start.row, grid.start.col);
-  const startH = heuristicDistance(grid.start, grid.target, options.allowDiagonal);
+  const startH = heuristicDistance(
+    grid.start,
+    grid.target,
+    options.allowDiagonal,
+    options.heuristic,
+  );
 
   heap.push({
     coord: grid.start,
@@ -87,7 +92,12 @@ export function runPrioritySearch(
 
       bestG.set(nKey, tentativeG);
       parents.set(nKey, current.coord);
-      const h = heuristicDistance(coord, grid.target, options.allowDiagonal);
+      const h = heuristicDistance(
+        coord,
+        grid.target,
+        options.allowDiagonal,
+        options.heuristic,
+      );
       steps.push({ kind: 'frontier', row: coord.row, col: coord.col });
 
       heap.push({

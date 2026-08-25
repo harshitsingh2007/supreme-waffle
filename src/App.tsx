@@ -22,6 +22,7 @@ import type {
   Coord,
   GridSizeId,
   GridState,
+  HeuristicId,
   MazeId,
   PathfindingResult,
 } from './types/grid';
@@ -31,6 +32,7 @@ export function App() {
   const gridRef = useRef(grid);
   gridRef.current = grid;
   const [algorithmId, setAlgorithmId] = useState<AlgorithmId>('astar');
+  const [heuristic, setHeuristic] = useState<HeuristicId>('auto');
   const [mazeId, setMazeId] = useState<MazeId>('recursive-division');
   const [gridSize, setGridSize] = useState<GridSizeId>('standard');
   const [brush, setBrush] = useState<BrushTool>('wall');
@@ -40,7 +42,7 @@ export function App() {
   const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   const colorScheme = useColorScheme();
-  const runner = usePathfindingRunner(algorithmId, allowDiagonal, speed);
+  const runner = usePathfindingRunner(algorithmId, allowDiagonal, speed, heuristic);
 
   const handlePaintCell = useCallback(
     (row: number, col: number, nextTerrain: CellTerrain) => {
@@ -88,12 +90,25 @@ export function App() {
     (nextId: AlgorithmId) => {
       setAlgorithmId(nextId);
       if (runner.status === 'completed') {
-        runner.instantSolve(grid, nextId, allowDiagonal);
+        runner.instantSolve(grid, nextId, allowDiagonal, heuristic);
       } else {
         runner.resetVisualization();
       }
     },
-    [allowDiagonal, grid, runner],
+    [allowDiagonal, grid, heuristic, runner],
+  );
+
+  const handleHeuristicChange = useCallback(
+    (nextHeuristic: HeuristicId) => {
+      setHeuristic(nextHeuristic);
+      setBenchmarkResults([]);
+      if (runner.status === 'completed') {
+        runner.instantSolve(grid, algorithmId, allowDiagonal, nextHeuristic);
+      } else {
+        runner.resetVisualization();
+      }
+    },
+    [algorithmId, allowDiagonal, grid, runner],
   );
 
   const handleToggleDiagonal = useCallback(
@@ -101,12 +116,12 @@ export function App() {
       setAllowDiagonal(nextDiagonal);
       setBenchmarkResults([]);
       if (runner.status === 'completed') {
-        runner.instantSolve(grid, algorithmId, nextDiagonal);
+        runner.instantSolve(grid, algorithmId, nextDiagonal, heuristic);
       } else {
         runner.resetVisualization();
       }
     },
-    [algorithmId, grid, runner],
+    [algorithmId, grid, heuristic, runner],
   );
 
   const handleGenerateMaze = useCallback(() => {
@@ -150,17 +165,17 @@ export function App() {
   }, [grid, runner]);
 
   const handleRunBenchmark = useCallback(() => {
-    const results = compareAllAlgorithms(grid, { allowDiagonal });
+    const results = compareAllAlgorithms(grid, { allowDiagonal, heuristic });
     setBenchmarkResults(results);
-    runner.instantSolve(grid, algorithmId, allowDiagonal);
-  }, [algorithmId, allowDiagonal, grid, runner]);
+    runner.instantSolve(grid, algorithmId, allowDiagonal, heuristic);
+  }, [algorithmId, allowDiagonal, grid, heuristic, runner]);
 
   const handleSelectBenchmarkedAlgorithm = useCallback(
     (selectedId: AlgorithmId) => {
       setAlgorithmId(selectedId);
-      runner.instantSolve(grid, selectedId, allowDiagonal);
+      runner.instantSolve(grid, selectedId, allowDiagonal, heuristic);
     },
-    [allowDiagonal, grid, runner],
+    [allowDiagonal, grid, heuristic, runner],
   );
 
   return (
@@ -196,6 +211,7 @@ export function App() {
       <main id="main-workspace" tabIndex={-1} className="workspace-stack">
         <ControlBar
           algorithmId={algorithmId}
+          heuristic={heuristic}
           mazeId={mazeId}
           gridSize={gridSize}
           brush={brush}
@@ -204,6 +220,7 @@ export function App() {
           status={runner.status}
           canStep={runner.status !== 'running'}
           onAlgorithmChange={handleAlgorithmChange}
+          onHeuristicChange={handleHeuristicChange}
           onMazeChange={setMazeId}
           onGridSizeChange={handleGridSizeChange}
           onGenerateMaze={handleGenerateMaze}

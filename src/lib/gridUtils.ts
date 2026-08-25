@@ -5,7 +5,16 @@ import type {
   GridPreset,
   GridSizeId,
   GridState,
+  HeuristicId,
+  HeuristicOption,
 } from '../types/grid';
+
+export const HEURISTIC_OPTIONS: ReadonlyArray<HeuristicOption> = [
+  { id: 'auto', label: 'Auto (Manhattan / Octile)' },
+  { id: 'manhattan', label: 'Manhattan (L1)' },
+  { id: 'euclidean', label: 'Euclidean (L2)' },
+  { id: 'chebyshev', label: 'Chebyshev (L∞)' },
+];
 
 export const DEFAULT_GRID_DIMENSIONS: GridDimensions = {
   rows: 21,
@@ -136,14 +145,28 @@ export function getWalkableNeighbors(
 }
 
 /**
- * Admissible distance heuristic: Manhattan for 4-way grids and Octile for 8-way grids.
+ * Computes distance heuristic between two grid coordinates.
+ * 'auto' picks Manhattan for 4-way movement and Octile for 8-way diagonals.
  */
-export function heuristicDistance(a: Coord, b: Coord, allowDiagonal: boolean): number {
+export function heuristicDistance(
+  a: Coord,
+  b: Coord,
+  allowDiagonal: boolean,
+  heuristic: HeuristicId = 'auto',
+): number {
   const dr = Math.abs(a.row - b.row);
   const dc = Math.abs(a.col - b.col);
 
-  if (!allowDiagonal) {
+  if (heuristic === 'manhattan' || (heuristic === 'auto' && !allowDiagonal)) {
     return dr + dc;
+  }
+
+  if (heuristic === 'euclidean') {
+    return Number(Math.hypot(dr, dc).toFixed(4));
+  }
+
+  if (heuristic === 'chebyshev') {
+    return Math.max(dr, dc);
   }
 
   const minDelta = Math.min(dr, dc);

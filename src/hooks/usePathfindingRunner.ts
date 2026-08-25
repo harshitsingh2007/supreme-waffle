@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { runAlgorithm } from '../algorithms';
 import { coordKey } from '../lib/gridUtils';
-import type { AlgorithmId, GridState, PathfindingResult, PlaybackStatus } from '../types/grid';
+import type {
+  AlgorithmId,
+  GridState,
+  HeuristicId,
+  PathfindingResult,
+  PlaybackStatus,
+} from '../types/grid';
 
 interface PlaybackSnapshot {
   status: PlaybackStatus;
@@ -39,6 +45,7 @@ export function usePathfindingRunner(
   algorithmId: AlgorithmId,
   allowDiagonal: boolean,
   speed: number,
+  heuristic: HeuristicId = 'auto',
 ) {
   const [snapshot, setSnapshot] = useState<PlaybackSnapshot>(INITIAL_SNAPSHOT);
 
@@ -148,7 +155,7 @@ export function usePathfindingRunner(
   const startVisualization = useCallback(
     (grid: GridState) => {
       clearTimer();
-      const result = runAlgorithm(algorithmId, grid, { allowDiagonal });
+      const result = runAlgorithm(algorithmId, grid, { allowDiagonal, heuristic });
       activeResultRef.current = result;
       stepCursorRef.current = 0;
       pathCursorRef.current = 0;
@@ -157,7 +164,7 @@ export function usePathfindingRunner(
       pathRef.current = new Set();
       scheduleTick();
     },
-    [algorithmId, allowDiagonal, clearTimer, scheduleTick],
+    [algorithmId, allowDiagonal, clearTimer, heuristic, scheduleTick],
   );
 
   const pauseVisualization = useCallback(() => {
@@ -177,7 +184,7 @@ export function usePathfindingRunner(
     (grid: GridState) => {
       clearTimer();
       if (!activeResultRef.current || snapshot.status === 'completed') {
-        const result = runAlgorithm(algorithmId, grid, { allowDiagonal });
+        const result = runAlgorithm(algorithmId, grid, { allowDiagonal, heuristic });
         activeResultRef.current = result;
         stepCursorRef.current = 0;
         pathCursorRef.current = 0;
@@ -195,13 +202,21 @@ export function usePathfindingRunner(
         pathCursorRef.current >= result.path.length;
       syncSnapshot(finished ? 'completed' : 'paused');
     },
-    [algorithmId, allowDiagonal, applyStepsRange, clearTimer, snapshot.status, syncSnapshot],
+    [algorithmId, allowDiagonal, applyStepsRange, clearTimer, heuristic, snapshot.status, syncSnapshot],
   );
 
   const instantSolve = useCallback(
-    (grid: GridState, nextAlgoId: AlgorithmId = algorithmId, nextDiagonal = allowDiagonal) => {
+    (
+      grid: GridState,
+      nextAlgoId: AlgorithmId = algorithmId,
+      nextDiagonal = allowDiagonal,
+      nextHeuristic: HeuristicId = heuristic,
+    ) => {
       clearTimer();
-      const result = runAlgorithm(nextAlgoId, grid, { allowDiagonal: nextDiagonal });
+      const result = runAlgorithm(nextAlgoId, grid, {
+        allowDiagonal: nextDiagonal,
+        heuristic: nextHeuristic,
+      });
       activeResultRef.current = result;
       stepCursorRef.current = result.steps.length;
       pathCursorRef.current = result.path.length;
@@ -212,7 +227,7 @@ export function usePathfindingRunner(
       pathRef.current = new Set(result.path.map((node) => coordKey(node.row, node.col)));
       syncSnapshot('completed');
     },
-    [algorithmId, allowDiagonal, clearTimer, syncSnapshot],
+    [algorithmId, allowDiagonal, clearTimer, heuristic, syncSnapshot],
   );
 
   return {
