@@ -31,7 +31,7 @@ src/
 ├── mazes/            # Recursive Division, Randomized DFS, Weighted Swamp, Spiral, Scatter
 ├── components/       # GridBoard, GridCell, ControlBar, TelemetryBar, ComparisonPanel, GuideModal
 ├── hooks/            # Playback engine, spatial arrow-key navigation, color-scheme manager
-├── lib/              # Generic binary MinHeap, heuristics, neighbor & corner-cutting utilities
+├── lib/              # Generic binary MinHeap, heuristics, board snapshot serializer, neighbor utilities
 ├── styles/           # CSS design tokens (light-dark + fallbacks) and component styles
 └── types/            # Shared domain interfaces
 ```
